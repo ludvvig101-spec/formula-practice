@@ -154,6 +154,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
       <div class="mastery" id="masteryGrid"></div>
       <p class="note">Mastery = first-try accuracy. Recovered answers build understanding but earn 0 points — that is deliberate: exams only count the first try too.</p>
     </div>
+    <div class="card">
+      <h2 style="margin-top:0">💾 Save a copy</h2>
+      <p>This app is one single HTML file. Your progress saves in this browser automatically.</p>
+      <div class="row"><button class="btn" id="btnDownload">⬇️ Download HTML</button><button class="btn secondary" id="btnReset">Reset my progress</button></div>
+    </div>
   </section>
 
   <!-- PRACTICE -->
@@ -536,7 +541,7 @@ document.getElementById("btnDownload").addEventListener("click", function(){
   var blob=new Blob([html],{type:"text/html"}); var a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download="breathmath-respiratory-formulas.html"; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-  toast("Downloaded — upload it to GitHub Pages as index.html");
+  toast("Downloaded");
 });
 var resetArmed=false;
 document.getElementById("btnReset").addEventListener("click", function(){
