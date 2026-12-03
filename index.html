@@ -144,8 +144,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
   <!-- LEARN -->
   <section id="view-learn">
     <div class="card">
-      <h2 style="margin-top:0">✅ Whiteboard Completeness Checklist</h2>
-      <p class="note">Every item on the board photo — and the practice set that drills it. Nothing skipped.</p>
+      <h2 style="margin-top:0">✅ Completeness Checklist</h2>
+      <p class="note">Every item on the board photo, plus the alveolar gas equation and the A-a gradient — and the practice set that drills each one. Nothing skipped.</p>
       <ul class="checklist" id="checklist"></ul>
     </div>
     <div id="learnCards"></div>
@@ -174,6 +174,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
           <option value="rox">ROX Index</option>
           <option value="airo2">Air : O₂ Ratio</option>
           <option value="totalflow">Total Flow</option>
+          <option value="alveolar">Alveolar Gas Equation (PAO₂)</option>
+          <option value="aagradient">A-a Gradient</option>
         </select></div>
         <span class="chip" id="pracScore">Score 0 • Q 1</span>
       </div>
@@ -210,7 +212,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
     </div>
   </section>
 
-  <footer>Formulas exactly as written on the board • E = 0.28 • H = 3.14 • Heliox 80/20 = 1.8, 70/30 = 1.6, 60/40 = 1.4 • ROX uses SpO₂ as % and FiO₂ as a decimal.</footer>
+  <footer>Board formulas plus the alveolar gas equation and A-a gradient • E = 0.28 • H = 3.14 • Heliox 80/20 = 1.8, 70/30 = 1.6, 60/40 = 1.4 • ROX uses SpO₂ as % and FiO₂ as a decimal • PAO₂ at sea level = FiO₂ × 713 − 1.25 × PaCO₂ • Expected A-a ≈ (age / 4) + 4.</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -234,7 +236,14 @@ var CHECKLIST = [
  ["28% example: (100−28)/(28−21) = 72/7 = 10.3 : 1","Practice set: Air : O₂ Ratio + Total Flow","airo2"],
  ["Oxygen input = 6 L/min (board example)","Practice set: Total Flow","totalflow"],
  ["Total Flow = oxygen flow × total mixture parts","Practice set: Total Flow","totalflow"],
- ["Board math: 6 × (10.3 + 1) = 6 × 11.3 = 67.8 L/min","Practice set: Total Flow","totalflow"]
+ ["Board math: 6 × (10.3 + 1) = 6 × 11.3 = 67.8 L/min","Practice set: Total Flow","totalflow"],
+ ["Alveolar gas equation: PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
+ ["Sea level (PB 760, PH₂O 47, R 0.8): PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
+ ["Room-air anchor: 0.21 × 713 − 1.25 × 40 ≈ 100 mmHg","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
+ ["FiO₂ 0.40 anchor: 0.40 × 713 − 50 ≈ 235 mmHg","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
+ ["A-a gradient = PAO₂ − PaO₂","Practice set: A-a Gradient","aagradient"],
+ ["Expected A-a gradient ≈ (age / 4) + 4","Practice set: A-a Gradient","aagradient"],
+ ["Age 40: expected ≈ 14 mmHg — room-air gradient of 20 is widened; on 40% O₂, 235 − 90 ≈ 145 mmHg","Practice set: A-a Gradient","aagradient"]
 ];
 
 /* ============ HELPERS ============ */
@@ -326,9 +335,38 @@ function qTotalFlow(anchor){
     correct: Math.round(ans*10)/10, unit:"L/min", dec:1,
     key:"totalflow|"+f+"|"+o2 };
 }
-var GENS = { pefr:qPEFR, duration:qDuration, heliox:qHeliox, rox:qROX, airo2:qAirO2, totalflow:qTotalFlow };
-var TOPIC_NAMES = { pefr:"PEFR % Change", duration:"Cylinder Duration", heliox:"Heliox Flow", rox:"ROX Index", airo2:"Air : O₂ Ratio", totalflow:"Total Flow" };
-var anchorQueue = [ function(){return qPEFR(true)}, function(){return qDuration("E1")}, function(){return qDuration("H1")}, function(){return qDuration("trip")}, function(){return qHeliox(true)}, function(){return qROX(true)}, function(){return qAirO2(true)}, function(){return qTotalFlow(true)} ];
+
+function qAlveolar(anchor){
+  var fio2, paco2;
+  if(anchor==="RA"){ fio2=0.21; paco2=40; }
+  else if(anchor==="F40"){ fio2=0.40; paco2=40; }
+  else if(anchor){ return qAlveolar(pick(["RA","F40"])); }
+  else { fio2=pick([0.21,0.28,0.32,0.36,0.40,0.50,0.60,0.80,1.00]); paco2=rnd(5,12)*5; }
+  var ans=fio2*713 - 1.25*paco2;
+  return { topic:"alveolar", title:"Alveolar Gas Equation (PAO₂)",
+    prompt:"FiO₂ "+fio2.toFixed(2)+", PaCO₂ "+paco2+" mmHg, at sea level (PB 760, PH₂O 47, R 0.8). What is the alveolar PAO₂?",
+    formula:"PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂  •  from FiO₂(PB − PH₂O) − PaCO₂/R",
+    steps:["FiO₂ × 713 = "+fio2.toFixed(2)+" × 713 = "+fmt(fio2*713,1), "1.25 × PaCO₂ = 1.25 × "+paco2+" = "+fmt(1.25*paco2,1), fmt(fio2*713,1)+" − "+fmt(1.25*paco2,1)+" = "+Math.round(ans)+" mmHg"],
+    correct: Math.round(ans), unit:"mmHg", dec:0,
+    key:"alveolar|"+fio2+"|"+paco2 };
+}
+function qAaGradient(anchor){
+  var fio2, paco2, pao2, age;
+  if(anchor==="RA"){ fio2=0.21; paco2=40; pao2=80; age=40; }
+  else if(anchor==="F40"){ fio2=0.40; paco2=40; pao2=90; age=40; }
+  else if(anchor){ return qAaGradient(pick(["RA","F40"])); }
+  else { fio2=pick([0.21,0.28,0.32,0.40,0.50,0.60,0.80,1.00]); paco2=rnd(5,12)*5; var pao2alvR=fio2*713-1.25*paco2; pao2=Math.max(40, Math.round((pao2alvR - rnd(5,160))/5)*5); if(pao2>=pao2alvR) pao2=Math.round(pao2alvR)-20; age=rnd(5,20)*4; }
+  var pao2alv=fio2*713 - 1.25*paco2; var ans=pao2alv - pao2; var expected=age/4+4; var ansR=Math.round(ans);
+  return { topic:"aagradient", title:"A-a Gradient",
+    prompt:"FiO₂ "+fio2.toFixed(2)+", PaCO₂ "+paco2+" mmHg, arterial PaO₂ "+pao2+" mmHg, patient age "+age+". What is the A-a gradient?",
+    formula:"A-a gradient = PAO₂ − PaO₂  •  Expected ≈ (age / 4) + 4",
+    steps:["PAO₂ = "+fio2.toFixed(2)+" × 713 − 1.25 × "+paco2+" = "+fmt(pao2alv,1)+" mmHg", "A-a = "+fmt(pao2alv,1)+" − "+pao2+" = "+ansR+" mmHg", "Expected for age "+age+" = "+age+" / 4 + 4 = "+fmt(expected,1)+" mmHg → "+ansR+" is "+(ansR>expected? "widened (above expected)" : "within the expected range")],
+    correct: ansR, unit:"mmHg", dec:0,
+    key:"aagradient|"+fio2+"|"+paco2+"|"+pao2+"|"+age };
+}
+var GENS = { pefr:qPEFR, duration:qDuration, heliox:qHeliox, rox:qROX, airo2:qAirO2, totalflow:qTotalFlow, alveolar:qAlveolar, aagradient:qAaGradient };
+var TOPIC_NAMES = { pefr:"PEFR % Change", duration:"Cylinder Duration", heliox:"Heliox Flow", rox:"ROX Index", airo2:"Air : O₂ Ratio", totalflow:"Total Flow", alveolar:"Alveolar Gas Equation (PAO₂)", aagradient:"A-a Gradient" };
+var anchorQueue = [ function(){return qPEFR(true)}, function(){return qDuration("E1")}, function(){return qDuration("H1")}, function(){return qDuration("trip")}, function(){return qHeliox(true)}, function(){return qROX(true)}, function(){return qAirO2(true)}, function(){return qTotalFlow(true)}, function(){return qAlveolar("RA")}, function(){return qAlveolar("F40")}, function(){return qAaGradient("RA")}, function(){return qAaGradient("F40")} ];
 var anchorIdx = 0;
 function genQuestion(topic){
   if(Math.random()<0.22){ var q=anchorQueue[anchorIdx % anchorQueue.length](); anchorIdx++; if(topic==="mixed"||topic===q.topic) return q; }
@@ -343,6 +381,7 @@ var S = { xp:0, streak:0, bestStreak:0, dayStreak:0, lastDay:"", today:"", today
   mastery:{}, misses:{} };
 Object.keys(GENS).forEach(function(t){ S.mastery[t]={a:0,c:0}; });
 try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in saved) S[k]=saved[k]; } }catch(e){}
+Object.keys(GENS).forEach(function(t){ if(!S.mastery[t]) S.mastery[t]={a:0,c:0}; });
 function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 (function rollDay(){ var t=todayStr(); if(S.today!==t){ if(S.today){ var y=new Date(); y.setDate(y.getDate()-1); var ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate(); S.dayStreak = (S.today===ys)? S.dayStreak+1 : 1; } else S.dayStreak=Math.max(S.dayStreak,1); S.today=t; S.todayCount=0; } S.lastDay=t; })();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -433,7 +472,11 @@ var LEARN = [
  { t:"heliox", name:"Heliox Mixtures", formula:"Actual flow = indicated flow × CF", ex:"70/30 heliox (CF 1.6), flowmeter reads 12 L/min.", steps:["CF for 70/30 = 1.6","12 × 1.6 = <b>19.2 L/min</b> actual","Memorize: 80/20 = 1.8 • 70/30 = 1.6 • 60/40 = 1.4"] },
  { t:"rox", name:"ROX Index", formula:"ROX = (SpO₂ / FiO₂) / RR", ex:"SpO₂ 93%, FiO₂ 0.55, RR 30.", steps:["93 / 0.55 = 169.09","169.09 / 30 = <b>5.64</b>","SpO₂ goes in as the % number; FiO₂ as a decimal."] },
  { t:"airo2", name:"Air : O₂ Ratio", formula:"Air : O₂ = (100 − FiO₂%) / (FiO₂% − 21)", ex:"Board example — FiO₂ 28%.", steps:["100 − 28 = 72","28 − 21 = 7","72 / 7 = <b>10.3 : 1</b>"] },
- { t:"totalflow", name:"Total Flow", formula:"Total flow = O₂ flow × total mixture parts", ex:"Board example — 28% at 6 L/min oxygen input.", steps:["Air : O₂ = 10.3 : 1 → total parts = 10.3 + 1 = 11.3","6 × 11.3 = <b>67.8 L/min</b>"] }
+ { t:"totalflow", name:"Total Flow", formula:"Total flow = O₂ flow × total mixture parts", ex:"Board example — 28% at 6 L/min oxygen input.", steps:["Air : O₂ = 10.3 : 1 → total parts = 10.3 + 1 = 11.3","6 × 11.3 = <b>67.8 L/min</b>"] },
+ { t:"alveolar", name:"Alveolar Gas Equation (PAO₂)", formula:"PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R", ex:"Sea level (PB 760, PH₂O 47, R 0.8), room air, PaCO₂ 40.", steps:["Sea-level shortcut: PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂","0.21 × 713 = 149.7","149.7 − (1.25 × 40) = 149.7 − 50 = <b>≈ 100 mmHg</b>"] },
+ { t:"alveolar", name:"PAO₂ on 40% Oxygen", formula:"PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂", ex:"FiO₂ 0.40, PaCO₂ 40, sea level.", steps:["0.40 × 713 = 285.2","1.25 × 40 = 50","285.2 − 50 = <b>≈ 235 mmHg</b>"] },
+ { t:"aagradient", name:"A-a Gradient", formula:"A-a gradient = PAO₂ − PaO₂", ex:"Room air: PAO₂ ≈ 100, arterial PaO₂ 80, patient age 40.", steps:["100 − 80 = <b>≈ 20 mmHg</b>","Expected for age 40 = 40 / 4 + 4 = <b>14 mmHg</b>","20 is above 14 → the gradient is <b>widened</b>"] },
+ { t:"aagradient", name:"A-a Gradient on 40% Oxygen", formula:"A-a gradient = PAO₂ − PaO₂  •  Expected ≈ (age / 4) + 4", ex:"FiO₂ 0.40: PAO₂ ≈ 235, arterial PaO₂ 90.", steps:["235 − 90 = <b>≈ 145 mmHg</b>","Far above the expected ≈ 14 mmHg at age 40 → markedly widened"] }
 ];
 function buildLearn(){
   var cl=document.getElementById("checklist"); cl.innerHTML="";
@@ -550,7 +593,7 @@ document.getElementById("btnReset").addEventListener("click", function(){
 });
 
 /* Verify anchors on load (console self-check) */
-(function verify(){ var checks=[ ["PEFR 240→300", qPEFR(true).correct, 25], ["E 1850@5", qDuration("E1").correct, 89.6], ["H 2100@9", qDuration("H1").correct, 628], ["E trip 1650@7", qDuration("trip").correct, 58], ["Heliox 70/30 @12", qHeliox(true).correct, 19.2], ["ROX anchor", qROX(true).correct, 5.64], ["AirO2 28%", qAirO2(true).correct, 10.3], ["TotalFlow 28%@6", qTotalFlow(true).correct, 67.8] ];
+(function verify(){ var checks=[ ["PEFR 240→300", qPEFR(true).correct, 25], ["E 1850@5", qDuration("E1").correct, 89.6], ["H 2100@9", qDuration("H1").correct, 628], ["E trip 1650@7", qDuration("trip").correct, 58], ["Heliox 70/30 @12", qHeliox(true).correct, 19.2], ["ROX anchor", qROX(true).correct, 5.64], ["AirO2 28%", qAirO2(true).correct, 10.3], ["TotalFlow 28%@6", qTotalFlow(true).correct, 67.8], ["PAO2 RA PaCO2 40", qAlveolar("RA").correct, 100], ["PAO2 FiO2 0.40 PaCO2 40", qAlveolar("F40").correct, 235], ["A-a RA PaO2 80", qAaGradient("RA").correct, 20], ["A-a FiO2 0.40 PaO2 90", qAaGradient("F40").correct, 145] ];
   checks.forEach(function(c){ if(Math.abs(c[1]-c[2])>0.011) console.warn("ANCHOR FAIL", c); }); })();
 
 buildLearn(); renderStats(); save();
