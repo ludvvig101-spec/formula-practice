@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<link rel="icon" href="data:,"/>
+<title>BreathMath — Respiratory Formula Practice</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f1ff; --panel:#ffffff; --panel2:#f6f2ff; --ink:#280d5f; --muted:#594a7d;
+  --line:#ddd3f5; --teal:#1fc7d4; --teal2:#7645d9; --tealSoft:#e0f7fa;
+  --amber:#ffb237; --amberText:#9a5200; --amberBg:#fff3d6; --coral:#b4233a; --coralBg:#ffe9ee;
+  --good:#0e7c86; --gold:#9a5200; --chip:#f1ebff; --orange:#ed8a1d;
+  --mint:#e4faf1; --lav:#f1ebff; --cyanTint:#dff7fb; --blush:#ffedf6;
+  --lineTeal:#25b8c4; --lineViolet:#a685e8; --linePink:#e87eb1;
+  --tabsBg:rgba(255,255,255,.9);
+  --shadow:0 10px 30px rgba(40,13,95,.12),0 2px 10px rgba(31,199,212,.10);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light;background:#faf8ff}
+body{margin:0;color:#280d5f;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;background-color:#faf8ff;background-image:radial-gradient(620px 420px at 8% -4%,rgba(179,157,255,.35),transparent 62%),radial-gradient(720px 520px at 96% 2%,rgba(31,199,212,.22),transparent 62%),radial-gradient(560px 460px at 50% 110%,rgba(147,197,253,.30),transparent 65%),linear-gradient(180deg,#faf8ff 0%,#f3efff 34%,#eaf3ff 72%,#e2f6fc 100%);background-attachment:fixed;min-height:100vh;position:relative;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(54px);pointer-events:none;z-index:0}
+body::before{width:340px;height:340px;left:-90px;top:22%;background:rgba(179,157,255,.30);animation:drift1 16s ease-in-out infinite alternate}
+body::after{width:300px;height:300px;right:-80px;top:52%;background:rgba(31,199,212,.22);animation:drift2 19s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(36px,-28px) scale(1.08)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-30px,26px) scale(1.06)}}
+@media (prefers-reduced-motion: reduce){body::before,body::after{animation:none}}
+.wrap{position:relative;z-index:1}
+button{font:inherit;cursor:pointer;min-height:44px;color:#280d5f;color-scheme:light}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:30px;line-height:1.05;margin:2px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:15px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;line-height:1}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.goalbar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:6px}
+.goalbar i{display:block;height:100%;background:var(--teal2);border-radius:99px;transition:width .4s}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--tabsBg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 6px;z-index:5;border-radius:0 0 14px 14px}
+.tab{flex:1 1 auto;border:1.5px solid var(--line);background:#ffffff;color:#280d5f;border-radius:12px;padding:10px 8px;font-weight:800;font-size:14px;min-width:100px}
+.tab[aria-selected="true"]{background:var(--teal);color:#280d5f;border-color:var(--lineTeal)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin:12px 0}
+h1,h2,h3{color:var(--ink)}
+.wrap>.card{background:var(--lav);border-color:var(--lineViolet)}
+#view-learn>.card:first-child{background:var(--mint);border-color:var(--lineTeal)}
+#view-learn>.card:last-child{background:var(--cyanTint);border-color:var(--lineTeal)}
+#learnCards .card:nth-child(4n+1){background:var(--mint);border-color:var(--lineTeal)}
+#learnCards .card:nth-child(4n+2){background:var(--lav);border-color:var(--lineViolet)}
+#learnCards .card:nth-child(4n+3){background:var(--cyanTint);border-color:var(--lineTeal)}
+#learnCards .card:nth-child(4n+4){background:var(--blush);border-color:var(--linePink)}
+#view-practice .card{background:var(--cyanTint);border-color:var(--lineTeal)}
+#view-speed .card{background:var(--blush);border-color:var(--linePink)}
+#view-review .card{background:var(--lav);border-color:var(--lineViolet)}
+#view-exam .card{background:var(--mint);border-color:var(--lineTeal)}
+.stats .stat:nth-child(4n+1){background:var(--mint);border-color:var(--lineTeal)}
+.stats .stat:nth-child(4n+2){background:var(--lav);border-color:var(--lineViolet)}
+.stats .stat:nth-child(4n+3){background:var(--cyanTint);border-color:var(--lineTeal)}
+.stats .stat:nth-child(4n+4){background:var(--blush);border-color:var(--linePink)}
+.formula{font-size:21px;font-weight:800;background:#ffffff;border:1.5px solid var(--lineViolet);border-radius:12px;padding:12px 14px;text-align:center;letter-spacing:.01em;color:#280d5f}
+.bigvals{font-size:26px;font-weight:800;line-height:1.35;text-align:center;margin:14px 0}
+.qprompt{font-size:19px;font-weight:700;text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid var(--line);background:#ffffff;color:#280d5f;border-radius:14px;padding:16px;font-size:22px;font-weight:800;text-align:center}
+.opt:hover{border-color:var(--teal2)}
+.opt.correct{border-color:var(--good);background:var(--tealSoft)}
+.opt.wrong{border-color:var(--coral);background:var(--coralBg);opacity:.75;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.feedback{border-radius:14px;padding:14px;margin-top:14px;font-size:16px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--tealSoft)}
+.feedback.bad{background:var(--coralBg)}
+.feedback ol{margin:8px 0 0;padding-left:22px}
+.feedback li{margin:4px 0;font-size:17px}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-weight:800;background:var(--teal);color:#280d5f}
+.btn.secondary{background:var(--panel);color:var(--teal2);border:1.5px solid var(--teal2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.amber{background:var(--amber);color:#280d5f}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.chip{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.pill{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--teal2)}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.checklist li:last-child{border-bottom:none}
+.check{flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:var(--teal);color:#280d5f;display:flex;align-items:center;justify-content:center;font-weight:900;margin-top:2px}
+.checklist b{font-size:16px}
+.checklist .map{color:var(--muted);font-size:14px}
+.mini{font-size:13px;padding:6px 12px;min-height:38px;border-radius:10px;white-space:nowrap}
+.mastery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:520px){.mastery{grid-template-columns:1fr}}
+.mrow{background:var(--mint);border:1px solid var(--lineTeal);border-radius:12px;padding:10px 12px}
+.mrow:nth-child(4n+2){background:var(--lav);border-color:var(--lineViolet)}
+.mrow:nth-child(4n+3){background:var(--cyanTint);border-color:var(--lineTeal)}
+.mrow:nth-child(4n+4){background:var(--blush);border-color:var(--linePink)}
+.mrow .bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:6px}
+.mrow .bar i{display:block;height:100%;background:var(--teal2)}
+.hidden{display:none!important}
+.timer{font-size:34px;font-weight:900;text-align:center}
+.timer.low{color:var(--coral)}
+.scorebig{font-size:44px;font-weight:900;text-align:center;line-height:1.1}
+select{font:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#ffffff;color:#280d5f;padding:8px;color-scheme:light}
+.steps{font-size:17px}
+.steps li{margin:6px 0}
+.fadewrap{position:relative}
+.faded .blursteps{filter:blur(6px);pointer-events:none;user-select:none}
+.note{color:var(--muted);font-size:14px}
+.kbd{font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:var(--shadow);display:none;z-index:20;max-width:92vw;text-align:center}
+.toast.show{display:block}
+.xppop{color:var(--amberText);font-weight:900}
+a{color:var(--teal2)}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="pill" style="margin:0">Respiratory Care • Formula Fluency Trainer</p>
+  <h1>BreathMath 🌬️<br/>Formula Practice</h1>
+  <p class="sub">Built on how learning actually sticks: <b>retrieval practice first</b> (try before you peek), <b>worked examples that fade</b>, <b>interleaved</b> mixed questions, <b>spaced review</b> of your misses, and <b>instant step-by-step feedback</b>. First try is the one that counts.</p>
+
+  <div class="stats" role="region" aria-label="Your progress">
+    <div class="stat"><b id="stStreak">0</b><span>🔥 Streak</span></div>
+    <div class="stat"><b id="stXP">0</b><span>⭐ XP</span></div>
+    <div class="stat"><b id="stLevel">1</b><span>Level</span></div>
+    <div class="stat"><b id="stMisses">0</b><span>Miss Bank</span></div>
+  </div>
+  <div class="card" style="padding:12px 16px;margin-top:0">
+    <div class="row between"><b>🎯 Daily goal</b><span class="note"><span id="goalText">0 / 20</span> questions today</span></div>
+    <div class="goalbar"><i id="goalFill" style="width:0%"></i></div>
+    <p class="note" style="margin:6px 0 0" id="dayStreakText">Come back daily to grow your day streak.</p>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Modes">
+    <button class="tab" role="tab" id="tab-learn" aria-selected="true" data-mode="learn">📖 Learn</button>
+    <button class="tab" role="tab" id="tab-practice" aria-selected="false" data-mode="practice">✍️ Practice</button>
+    <button class="tab" role="tab" id="tab-speed" aria-selected="false" data-mode="speed">⚡ Speed Run</button>
+    <button class="tab" role="tab" id="tab-review" aria-selected="false" data-mode="review">🔁 Review Misses</button>
+    <button class="tab" role="tab" id="tab-exam" aria-selected="false" data-mode="exam">🏆 Mixed Exam</button>
+  </nav>
+
+  <!-- LEARN -->
+  <section id="view-learn">
+    <div class="card">
+      <h2 style="margin-top:0">✅ Whiteboard Completeness Checklist</h2>
+      <p class="note">Every item on the board photo — and the practice set that drills it. Nothing skipped.</p>
+      <ul class="checklist" id="checklist"></ul>
+    </div>
+    <div id="learnCards"></div>
+    <div class="card">
+      <h2 style="margin-top:0">🎚️ Your mastery</h2>
+      <div class="mastery" id="masteryGrid"></div>
+      <p class="note">Mastery = first-try accuracy. Recovered answers build understanding but earn 0 points — that is deliberate: exams only count the first try too.</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">💾 Take it to GitHub Pages</h2>
+      <p>This app is one single HTML file. Download it, drop it in a GitHub repo as <b>index.html</b>, enable Pages — done. Your progress saves in this browser automatically.</p>
+      <div class="row"><button class="btn" id="btnDownload">⬇️ Download this app (.html)</button><button class="btn secondary" id="btnReset">Reset my progress</button></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="hidden">
+    <div class="card">
+      <div class="row between">
+        <div><label for="topicSel"><b>Drill:</b></label>
+        <select id="topicSel">
+          <option value="mixed">🎲 Mixed (interleaved — best for exams)</option>
+          <option value="pefr">PEFR % Change</option>
+          <option value="duration">Cylinder Duration</option>
+          <option value="heliox">Heliox Flow</option>
+          <option value="rox">ROX Index</option>
+          <option value="airo2">Air : O₂ Ratio</option>
+          <option value="totalflow">Total Flow</option>
+        </select></div>
+        <span class="chip" id="pracScore">Score 0 • Q 1</span>
+      </div>
+      <div id="pracArea"></div>
+    </div>
+  </section>
+
+  <!-- SPEED -->
+  <section id="view-speed" class="hidden">
+    <div class="card">
+      <div class="timer kbd" id="speedTimer">60</div>
+      <p class="note" style="text-align:center">60 seconds. First-try correct = +1 and +10 XP. A miss locks Next until you find the right answer — but recovered answers score 0, so go fast <i>and</i> clean.</p>
+      <div class="row" style="justify-content:center"><button class="btn amber" id="btnSpeedStart">▶ Start Speed Run</button><span class="chip" id="speedScore">Score 0</span></div>
+      <div id="speedArea"></div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">🔁 Review Misses — spaced repetition</h2>
+      <p class="note">Every first-try miss is banked here. Answer a banked question correctly <b>on the first try twice</b> to clear it for good.</p>
+      <div id="reviewArea"></div>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="view-exam" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">🏆 Mixed Exam — 10 questions, all formulas interleaved</h2>
+      <p class="note">Pass = 8 of 10 first-try correct. Same scoring rule: first attempt counts, Next unlocks only after the correct answer, recovered = 0 points.</p>
+      <div class="row"><button class="btn" id="btnExamStart">▶ Start Exam</button><span class="chip" id="examProg">Not started</span></div>
+      <div id="examArea"></div>
+    </div>
+  </section>
+
+  <footer>Formulas exactly as written on the board • E = 0.28 • H = 3.14 • Heliox 80/20 = 1.8, 70/30 = 1.6, 60/40 = 1.4 • ROX uses SpO₂ as % and FiO₂ as a decimal.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============ DATA: formulas exactly from the whiteboard ============ */
+var CF = { E: 0.28, H: 3.14 };
+var HELIOX = [ {mix:"80/20", cf:1.8}, {mix:"70/30", cf:1.6}, {mix:"60/40", cf:1.4} ];
+
+var CHECKLIST = [
+ ["PEFR % formula: ((new − old) / old) × 100","Practice set: PEFR % Change","pefr"],
+ ["Duration = ((Psig − reserve) × CF) / Flow","Practice set: Cylinder Duration","duration"],
+ ["E cylinder CF = 0.28","Practice set: Cylinder Duration (E)","duration"],
+ ["H cylinder CF = 3.14","Practice set: Cylinder Duration (H)","duration"],
+ ["Heliox Mixtures = flow × CF","Practice set: Heliox Flow","heliox"],
+ ["Heliox 80/20 → CF 1.8","Practice set: Heliox Flow","heliox"],
+ ["Heliox 70/30 → CF 1.6","Practice set: Heliox Flow","heliox"],
+ ["Heliox 60/40 → CF 1.4","Practice set: Heliox Flow","heliox"],
+ ["ROX = (SpO₂ / FiO₂) / RR","Practice set: ROX Index","rox"],
+ ["Air : O₂ = (100 − FiO₂%) / (FiO₂% − 21)","Practice set: Air : O₂ Ratio","airo2"],
+ ["28% example: (100−28)/(28−21) = 72/7 = 10.3 : 1","Practice set: Air : O₂ Ratio + Total Flow","airo2"],
+ ["Oxygen input = 6 L/min (board example)","Practice set: Total Flow","totalflow"],
+ ["Total Flow = oxygen flow × total mixture parts","Practice set: Total Flow","totalflow"],
+ ["Board math: 6 × (10.3 + 1) = 6 × 11.3 = 67.8 L/min","Practice set: Total Flow","totalflow"]
+];
+
+/* ============ HELPERS ============ */
+function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function fmt(n,d){ return n.toFixed(d); }
+function makeOpts(correct, unit, dec, spread){
+  var vals=[correct]; var tries=0;
+  var factors=[0.75,0.85,1.15,1.3,0.6,1.5,0.9,1.1];
+  while(vals.length<4 && tries<60){ tries++;
+    var v = correct * pick(factors) + (Math.random()<0.4 ? rnd(-3,3) : 0);
+    if(correct>0 && v<=0) continue;
+    var r = Math.round(v*Math.pow(10,dec))/Math.pow(10,dec);
+    if(vals.indexOf(r)===-1 && Math.abs(r-correct)>Math.pow(10,-dec)*0.9) vals.push(r);
+  }
+  while(vals.length<4){ vals.push(Math.round((correct+vals.length*7)*Math.pow(10,dec))/Math.pow(10,dec)); }
+  return shuffle(vals.map(function(v){ return { v:v, label: fmt(v,dec)+" "+unit }; }));
+}
+
+/* ============ QUESTION GENERATORS (answers verified arithmetically) ============ */
+function qPEFR(anchor){
+  var oldV, newV;
+  if(anchor){ oldV=240; newV=300; }
+  else { oldV=rnd(16,45)*10; var ch=pick([-30,-25,-20,-15,-10,10,15,20,25,30,40,50]); newV=Math.round(oldV*(1+ch/100)/5)*5; }
+  var ans=((newV-oldV)/oldV)*100;
+  return { topic:"pefr", title:"PEFR % Change",
+    prompt:"PEFR was "+oldV+" L/min and is now "+newV+" L/min. What is the % change?",
+    formula:"PEFR % = ((new − old) / old) × 100",
+    steps:["New − old = "+newV+" − "+oldV+" = "+(newV-oldV), "("+(newV-oldV)+") / "+oldV+" = "+fmt((newV-oldV)/oldV,3), "× 100 = "+fmt(ans,1)+"%"],
+    correct: Math.round(ans*10)/10, unit:"%", dec:1,
+    key:"pefr|"+oldV+"|"+newV };
+}
+function qDuration(anchor){
+  var type, psig, flow, reserve;
+  if(anchor==="E1"){ type="E"; psig=1850; flow=5; reserve=250; }
+  else if(anchor==="H1"){ type="H"; psig=2100; flow=9; reserve=300; }
+  else if(anchor==="trip"){ type="E"; psig=1650; flow=7; reserve=200; }
+  else { type=pick(["E","H"]); psig=rnd(80,220)*10; flow=rnd(2,12); reserve=pick([200,250,300,500]); if(psig<=reserve+300) psig=reserve+900; }
+  var cf=CF[type]; var ans=((psig-reserve)*cf)/flow;
+  return { topic:"duration", title:"Cylinder Duration ("+type+")",
+    prompt:"A"+(type==="E"?"n":"")+" "+type+" cylinder reads "+psig+" psig, reserve "+reserve+" psig, running at "+flow+" L/min. How long will it last?",
+    formula:"Duration = ((psig − reserve) × CF) / flow  •  "+type+" CF = "+cf,
+    steps:["Usable pressure = "+psig+" − "+reserve+" = "+(psig-reserve)+" psig","× CF "+cf+" = "+fmt((psig-reserve)*cf,2)+" L available","÷ flow "+flow+" L/min = "+fmt(ans,1)+" min"],
+    correct: Math.round(ans*10)/10, unit:"min", dec: (ans%1===0?0:1),
+    key:"duration|"+type+"|"+psig+"|"+flow+"|"+reserve };
+}
+function qHeliox(anchor){
+  var h, flow;
+  if(anchor){ h=HELIOX[1]; flow=12; } else { h=pick(HELIOX); flow=rnd(5,15); }
+  var ans=flow*h.cf;
+  return { topic:"heliox", title:"Heliox Actual Flow",
+    prompt:"Heliox "+h.mix+" is running through an O₂ flowmeter set to "+flow+" L/min. What is the actual flow delivered?",
+    formula:"Actual flow = indicated flow × CF  •  "+h.mix+" CF = "+h.cf,
+    steps:["CF for "+h.mix+" = "+h.cf, flow+" × "+h.cf+" = "+fmt(ans,1)+" L/min"],
+    correct: Math.round(ans*10)/10, unit:"L/min", dec:1,
+    key:"heliox|"+h.mix+"|"+flow };
+}
+function qROX(anchor){
+  var spo2, fio2, rr;
+  if(anchor){ spo2=93; fio2=0.55; rr=30; }
+  else { spo2=rnd(88,99); fio2=pick([0.30,0.35,0.40,0.45,0.50,0.55,0.60,0.70,0.80]); rr=rnd(18,38); }
+  var ans=(spo2/fio2)/rr;
+  return { topic:"rox", title:"ROX Index",
+    prompt:"SpO₂ "+spo2+"%, FiO₂ "+fio2.toFixed(2)+", RR "+rr+"/min. What is the ROX index?",
+    formula:"ROX = (SpO₂ / FiO₂) / RR  •  SpO₂ as %, FiO₂ as decimal",
+    steps:["SpO₂ / FiO₂ = "+spo2+" / "+fio2.toFixed(2)+" = "+fmt(spo2/fio2,2), "÷ RR "+rr+" = "+fmt(ans,2)],
+    correct: Math.round(ans*100)/100, unit:"", dec:2,
+    key:"rox|"+spo2+"|"+fio2+"|"+rr };
+}
+function qAirO2(anchor){
+  var f = anchor? 28 : pick([24,28,32,36,40,44,50,60]);
+  var ans=(100-f)/(f-21);
+  return { topic:"airo2", title:"Air : O₂ Ratio",
+    prompt:"FiO₂ is "+f+"%. What is the air-to-oxygen entrainment ratio?",
+    formula:"Air : O₂ = (100 − FiO₂%) / (FiO₂% − 21)",
+    steps:["100 − "+f+" = "+(100-f), f+" − 21 = "+(f-21), (100-f)+" / "+(f-21)+" = "+fmt(ans,1)+" → "+fmt(ans,1)+" : 1"],
+    correct: Math.round(ans*10)/10, unit:": 1", dec:1,
+    key:"airo2|"+f };
+}
+function qTotalFlow(anchor){
+  var f, o2;
+  if(anchor){ f=28; o2=6; } else { f=pick([24,28,32,36,40,50,60]); o2=rnd(2,10); }
+  var ratio=(100-f)/(f-21); var parts=Math.round(ratio*10)/10 + 1; var ans=o2*parts;
+  return { topic:"totalflow", title:"Total Flow",
+    prompt:"FiO₂ "+f+"% with oxygen input "+o2+" L/min. What is the total flow delivered?",
+    formula:"Total flow = O₂ flow × total mixture parts (air parts + 1)",
+    steps:["Air : O₂ = (100 − "+f+") / ("+f+" − 21) = "+fmt(ratio,1)+" : 1","Total parts = "+fmt(ratio,1)+" + 1 = "+fmt(parts,1), o2+" × "+fmt(parts,1)+" = "+fmt(ans,1)+" L/min"],
+    correct: Math.round(ans*10)/10, unit:"L/min", dec:1,
+    key:"totalflow|"+f+"|"+o2 };
+}
+var GENS = { pefr:qPEFR, duration:qDuration, heliox:qHeliox, rox:qROX, airo2:qAirO2, totalflow:qTotalFlow };
+var TOPIC_NAMES = { pefr:"PEFR % Change", duration:"Cylinder Duration", heliox:"Heliox Flow", rox:"ROX Index", airo2:"Air : O₂ Ratio", totalflow:"Total Flow" };
+var anchorQueue = [ function(){return qPEFR(true)}, function(){return qDuration("E1")}, function(){return qDuration("H1")}, function(){return qDuration("trip")}, function(){return qHeliox(true)}, function(){return qROX(true)}, function(){return qAirO2(true)}, function(){return qTotalFlow(true)} ];
+var anchorIdx = 0;
+function genQuestion(topic){
+  if(Math.random()<0.22){ var q=anchorQueue[anchorIdx % anchorQueue.length](); anchorIdx++; if(topic==="mixed"||topic===q.topic) return q; }
+  if(topic==="mixed"||!topic) topic=pick(Object.keys(GENS));
+  if(topic==="duration"){ var a=pick([null,null,"E1","H1","trip"]); return qDuration(a); }
+  return GENS[topic](Math.random()<0.3);
+}
+
+/* ============ STATE + PERSISTENCE (local, this browser only) ============ */
+var KEY="breathmath-v1";
+var S = { xp:0, streak:0, bestStreak:0, dayStreak:0, lastDay:"", today:"", todayCount:0, totalQ:0, totalFirst:0,
+  mastery:{}, misses:{} };
+Object.keys(GENS).forEach(function(t){ S.mastery[t]={a:0,c:0}; });
+try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved){ for(var k in saved) S[k]=saved[k]; } }catch(e){}
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+(function rollDay(){ var t=todayStr(); if(S.today!==t){ if(S.today){ var y=new Date(); y.setDate(y.getDate()-1); var ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate(); S.dayStreak = (S.today===ys)? S.dayStreak+1 : 1; } else S.dayStreak=Math.max(S.dayStreak,1); S.today=t; S.todayCount=0; } S.lastDay=t; })();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function level(){ return Math.floor(S.xp/100)+1; }
+function masteryPct(t){ var m=S.mastery[t]; return m&&m.a? Math.round(m.c/m.a*100):0; }
+
+function renderStats(){
+  document.getElementById("stStreak").textContent=S.streak;
+  document.getElementById("stXP").textContent=S.xp;
+  document.getElementById("stLevel").textContent=level();
+  document.getElementById("stMisses").textContent=Object.keys(S.misses).length;
+  document.getElementById("goalText").textContent=Math.min(S.todayCount,20)+" / 20";
+  document.getElementById("goalFill").style.width=Math.min(100,S.todayCount/20*100)+"%";
+  document.getElementById("dayStreakText").textContent="📅 Day streak: "+S.dayStreak+" day"+(S.dayStreak===1?"":"s")+" • Best answer streak: "+S.bestStreak+" • Lifetime first-try: "+(S.totalQ? Math.round(S.totalFirst/S.totalQ*100):0)+"%";
+  var mg=document.getElementById("masteryGrid"); mg.innerHTML="";
+  Object.keys(GENS).forEach(function(t){ var d=document.createElement("div"); d.className="mrow";
+    d.innerHTML="<b>"+TOPIC_NAMES[t]+"</b> <span class='note'>"+masteryPct(t)+"% first-try • Lv "+(masteryPct(t)>=90?"Master":masteryPct(t)>=70?"Proficient":masteryPct(t)>=40?"Building":"Novice")+"</span><div class='bar'><i style='width:"+masteryPct(t)+"%'></i></div>";
+    mg.appendChild(d); });
+}
+var toastTimer=null;
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show")},2600); }
+
+/* ============ QUESTION RUNNER (shared scoring rule) ============ */
+/* Rule: first attempt counts. Wrong pick is banked; Next stays locked until
+   the correct answer is picked; a recovered correct pick earns 0 points. */
+function runQuestion(container, q, opts, onDone){
+  var firstTry=true, finished=false, answeredCounted=false;
+  var options=makeOpts(q.correct, q.unit, q.dec);
+  var html="<p class='pill' style='margin:0'>"+q.title+"</p>"+
+    "<div class='formula'>"+q.formula+"</div>"+
+    "<p class='qprompt'>"+q.prompt+"</p>"+
+    "<div class='opts'>"+ options.map(function(o,i){ return "<button class='opt' data-i='"+i+"' data-v='"+o.v+"'>"+o.label+"</button>"; }).join("") +"</div>"+
+    "<div class='feedback' aria-live='polite'></div>"+
+    "<div class='row' style='margin-top:14px;justify-content:flex-end'><button class='btn nextBtn' disabled>Next ➜</button></div>";
+  container.innerHTML=html;
+  var fb=container.querySelector(".feedback"), nextBtn=container.querySelector(".nextBtn");
+  var btns=container.querySelectorAll(".opt");
+  function countQuestion(){
+    if(answeredCounted) return; answeredCounted=true;
+    S.todayCount++; S.totalQ++;
+    S.mastery[q.topic].a++;
+  }
+  btns.forEach(function(b){
+    b.addEventListener("click", function(){
+      if(finished) return;
+      var v=parseFloat(b.getAttribute("data-v"));
+      var isRight = Math.abs(v - q.correct) < Math.pow(10,-q.dec)*0.6 + 0.001;
+      if(isRight){
+        finished=true; b.classList.add("correct");
+        btns.forEach(function(x){ x.disabled=true; });
+        countQuestion();
+        var pts=0;
+        if(firstTry){ pts = opts.xp||10; S.xp+=pts; S.totalFirst++; S.mastery[q.topic].c++; S.streak++; if(S.streak>S.bestStreak)S.bestStreak=S.streak;
+          if(S.misses[q.key]){ S.misses[q.key].clears=(S.misses[q.key].clears||0)+1; if(S.misses[q.key].clears>=2){ delete S.misses[q.key]; toast("🎉 Miss cleared for good: "+q.title); } }
+        } else { S.streak=0; }
+        fb.className="feedback show good";
+        fb.innerHTML=(firstTry? "<b>✅ Correct on the first try! <span class='xppop'>+"+pts+" XP</span></b>" : "<b>✅ Correct — recovered, 0 points.</b> The first try is what counts; this one is in your Review Misses bank so it sticks next time.")+
+          "<ol>"+q.steps.map(function(s){return "<li>"+s+"</li>"}).join("")+"</ol>";
+        nextBtn.disabled=false; save(); renderStats();
+        if(opts.onAnswer) opts.onAnswer(firstTry);
+      } else {
+        b.classList.add("wrong"); b.disabled=true;
+        if(firstTry){
+          firstTry=false; countQuestion(); S.streak=0;
+          if(!S.misses[q.key]) S.misses[q.key]={ q:q, clears:0 };
+          S.misses[q.key].clears=0;
+          fb.className="feedback show bad";
+          fb.innerHTML="<b>❌ Not quite — banked as a miss.</b> Next stays locked until you find the right answer. Recovered answers earn 0 points. Think it through:<ol>"+q.steps.slice(0,1).map(function(s){return "<li>Hint — step 1: "+s+"</li>"}).join("")+"</ol>";
+          save(); renderStats();
+          if(opts.onAnswer) opts.onAnswer(false, true);
+        } else {
+          fb.className="feedback show bad";
+          fb.innerHTML="<b>❌ Still not it.</b> Re-work the formula above, one step at a time.";
+        }
+      }
+    });
+  });
+  nextBtn.addEventListener("click", function(){ if(!nextBtn.disabled && onDone) onDone(); });
+  return { isFirstTryWrong:function(){return !firstTry;} };
+}
+
+/* ============ LEARN VIEW ============ */
+var LEARN = [
+ { t:"pefr", name:"PEFR % Change", formula:"PEFR % = ((new − old) / old) × 100", ex:"Board anchor: PEFR rises 240 → 300 L/min.", steps:["300 − 240 = 60","60 / 240 = 0.25","0.25 × 100 = <b>+25%</b>"] },
+ { t:"duration", name:"Cylinder Duration", formula:"Duration = ((psig − reserve) × CF) / flow", ex:"E cylinder (CF 0.28): 1,850 psig, reserve 250, at 5 L/min.", steps:["1,850 − 250 = 1,600 psig","1,600 × 0.28 = 448 L","448 / 5 = <b>89.6 min</b>"] },
+ { t:"duration", name:"H Cylinder (CF 3.14)", formula:"Duration = ((psig − reserve) × 3.14) / flow", ex:"H cylinder: 2,100 psig, reserve 300, at 9 L/min.", steps:["2,100 − 300 = 1,800 psig","1,800 × 3.14 = 5,652 L","5,652 / 9 = <b>628 min</b>"] },
+ { t:"duration", name:"Trip Check — will it last?", formula:"Duration = ((psig − reserve) × CF) / flow", ex:"E cylinder: 1,650 psig, reserve 200, at 7 L/min — enough for the trip?", steps:["1,650 − 200 = 1,450 psig","1,450 × 0.28 = 406 L","406 / 7 = <b>58 min</b> of oxygen"] },
+ { t:"heliox", name:"Heliox Mixtures", formula:"Actual flow = indicated flow × CF", ex:"70/30 heliox (CF 1.6), flowmeter reads 12 L/min.", steps:["CF for 70/30 = 1.6","12 × 1.6 = <b>19.2 L/min</b> actual","Memorize: 80/20 = 1.8 • 70/30 = 1.6 • 60/40 = 1.4"] },
+ { t:"rox", name:"ROX Index", formula:"ROX = (SpO₂ / FiO₂) / RR", ex:"SpO₂ 93%, FiO₂ 0.55, RR 30.", steps:["93 / 0.55 = 169.09","169.09 / 30 = <b>5.64</b>","SpO₂ goes in as the % number; FiO₂ as a decimal."] },
+ { t:"airo2", name:"Air : O₂ Ratio", formula:"Air : O₂ = (100 − FiO₂%) / (FiO₂% − 21)", ex:"Board example — FiO₂ 28%.", steps:["100 − 28 = 72","28 − 21 = 7","72 / 7 = <b>10.3 : 1</b>"] },
+ { t:"totalflow", name:"Total Flow", formula:"Total flow = O₂ flow × total mixture parts", ex:"Board example — 28% at 6 L/min oxygen input.", steps:["Air : O₂ = 10.3 : 1 → total parts = 10.3 + 1 = 11.3","6 × 11.3 = <b>67.8 L/min</b>"] }
+];
+function buildLearn(){
+  var cl=document.getElementById("checklist"); cl.innerHTML="";
+  CHECKLIST.forEach(function(item){
+    var li=document.createElement("li");
+    li.innerHTML="<span class='check'>✓</span><div style='flex:1'><b>"+item[0]+"</b><br/><span class='map'>→ "+item[1]+"</span></div>";
+    var btn=document.createElement("button"); btn.className="btn secondary mini"; btn.textContent="Practice";
+    btn.addEventListener("click", function(){ switchMode("practice"); document.getElementById("topicSel").value=item[2]; startPractice(); });
+    li.appendChild(btn); cl.appendChild(li);
+  });
+  var wrap=document.getElementById("learnCards"); wrap.innerHTML="";
+  LEARN.forEach(function(c,idx){
+    var d=document.createElement("div"); d.className="card fadewrap"; d.id="learn-"+idx;
+    d.innerHTML="<p class='pill' style='margin:0'>Worked example — then it fades</p><h3 style='margin:4px 0'>"+c.name+"</h3><div class='formula'>"+c.formula+"</div>"+
+      "<p style='font-size:17px'><b>"+c.ex+"</b></p><ol class='steps blursteps'>"+c.steps.map(function(s){return "<li>"+s+"</li>"}).join("")+"</ol>"+
+      "<div class='row'><button class='btn secondary' data-act='fade'>🙈 Cover the steps &amp; test myself</button><button class='btn' data-act='go'>✍️ Practice this formula</button></div>"+
+      "<p class='note'>Retrieval first: cover the steps, say the answer out loud, then uncover to check. That effort is what builds the memory.</p>";
+    d.querySelector("[data-act='fade']").addEventListener("click", function(e){ d.classList.toggle("faded"); e.target.textContent = d.classList.contains("faded")? "👀 Uncover steps" : "🙈 Cover the steps & test myself"; });
+    d.querySelector("[data-act='go']").addEventListener("click", function(){ switchMode("practice"); document.getElementById("topicSel").value=c.t; startPractice(); });
+    wrap.appendChild(d);
+  });
+}
+
+/* ============ MODES ============ */
+var MODES=["learn","practice","speed","review","exam"];
+function switchMode(m){
+  MODES.forEach(function(x){ document.getElementById("view-"+x).classList.toggle("hidden", x!==m); document.getElementById("tab-"+x).setAttribute("aria-selected", x===m? "true":"false"); });
+  if(m==="practice") startPractice();
+  if(m==="review") startReview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click", function(){ switchMode(b.getAttribute("data-mode")); }); });
+
+/* Practice */
+var pracScore=0, pracQ=0, pracStarted=false;
+function startPractice(){
+  var area=document.getElementById("pracArea");
+  var topic=document.getElementById("topicSel").value;
+  pracQ++;
+  document.getElementById("pracScore").textContent="Score "+pracScore+" • Q "+pracQ;
+  runQuestion(area, genQuestion(topic), { xp:10, onAnswer:function(first, isFirstWrong){ if(first){ pracScore+=10; } document.getElementById("pracScore").textContent="Score "+pracScore+" • Q "+pracQ; } },
+    function(){ startPractice(); });
+}
+document.getElementById("topicSel").addEventListener("change", function(){ pracQ=0; startPractice(); });
+
+/* Speed Run */
+var speed={ active:false, time:60, score:0, timerId:null };
+function startSpeed(){
+  if(speed.timerId) clearInterval(speed.timerId);
+  speed.active=true; speed.time=60; speed.score=0;
+  document.getElementById("speedScore").textContent="Score 0";
+  var tEl=document.getElementById("speedTimer"); tEl.textContent="60"; tEl.classList.remove("low");
+  speed.timerId=setInterval(function(){ speed.time--; tEl.textContent=speed.time; if(speed.time<=10) tEl.classList.add("low");
+    if(speed.time<=0){ endSpeed(); } },1000);
+  nextSpeed();
+}
+function nextSpeed(){
+  if(!speed.active) return;
+  runQuestion(document.getElementById("speedArea"), genQuestion("mixed"), { xp:10, onAnswer:function(first){ if(first){ speed.score++; document.getElementById("speedScore").textContent="Score "+speed.score; } } },
+    function(){ nextSpeed(); });
+}
+function endSpeed(){
+  speed.active=false; if(speed.timerId) clearInterval(speed.timerId);
+  var bonus = speed.score>=10? 50 : speed.score>=6? 25 : 0; if(bonus) S.xp+=bonus;
+  document.getElementById("speedArea").innerHTML="<p class='scorebig'>⚡ "+speed.score+"</p><p style='text-align:center;font-size:18px'>first-try correct in 60 seconds"+(bonus? " • <b>+"+bonus+" XP bonus!</b>":"")+"</p><p class='note' style='text-align:center'>Misses from this run are in Review Misses. Clear them there to make the next run faster.</p>";
+  save(); renderStats(); toast("Speed Run done: "+speed.score+" first-try correct");
+}
+document.getElementById("btnSpeedStart").addEventListener("click", startSpeed);
+
+/* Review Misses */
+function startReview(){
+  var area=document.getElementById("reviewArea");
+  var keys=Object.keys(S.misses);
+  if(!keys.length){ area.innerHTML="<p style='font-size:18px;text-align:center;padding:16px'>🎉 <b>Miss bank is empty.</b><br/>No banked misses right now. Go earn some in Practice — misses are where the learning is.</p>"; return; }
+  var key=keys[0]; var entry=S.misses[key];
+  area.innerHTML="<p class='note'>"+keys.length+" question"+(keys.length===1?"":"s")+" banked • This one cleared "+(entry.clears||0)+" / 2 times</p>";
+  var holder=document.createElement("div"); area.appendChild(holder);
+  runQuestion(holder, entry.q, { xp:5, onAnswer:function(){} }, function(){ startReview(); });
+}
+
+/* Mixed Exam */
+var exam={ active:false, n:0, score:0 };
+function startExam(){
+  exam.active=true; exam.n=0; exam.score=0; nextExam();
+}
+function nextExam(){
+  exam.n++;
+  document.getElementById("examProg").textContent="Question "+exam.n+" of 10 • First-try score "+exam.score;
+  if(exam.n>10){ endExam(); return; }
+  runQuestion(document.getElementById("examArea"), genQuestion("mixed"), { xp:10, onAnswer:function(first){ if(first) exam.score++; document.getElementById("examProg").textContent="Question "+exam.n+" of 10 • First-try score "+exam.score; } },
+    function(){ nextExam(); });
+}
+function endExam(){
+  exam.active=false;
+  var pass = exam.score>=8; if(pass) S.xp+=50;
+  document.getElementById("examProg").textContent="Finished";
+  document.getElementById("examArea").innerHTML="<p class='scorebig'>"+(pass?"🏆":"📚")+" "+exam.score+" / 10</p><p style='text-align:center;font-size:18px'>"+(pass? "<b>Passed!</b> +50 XP bonus. That is exam-ready formula fluency." : "<b>Not yet — pass is 8.</b> Your misses are banked in Review Misses; clear them and retest.")+"</p><div class='row' style='justify-content:center'><button class='btn' onclick='document.getElementById(\"btnExamStart\").click()'>↻ Retake Exam</button></div>";
+  save(); renderStats();
+}
+document.getElementById("btnExamStart").addEventListener("click", startExam);
+
+/* Download single-file + reset */
+document.getElementById("btnDownload").addEventListener("click", function(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  var blob=new Blob([html],{type:"text/html"}); var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="breathmath-respiratory-formulas.html"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  toast("Downloaded — upload it to GitHub Pages as index.html");
+});
+var resetArmed=false;
+document.getElementById("btnReset").addEventListener("click", function(){
+  if(!resetArmed){ resetArmed=true; this.textContent="⚠️ Tap again to confirm reset"; var b=this; setTimeout(function(){ resetArmed=false; b.textContent="Reset my progress"; },4000); return; }
+  localStorage.removeItem(KEY); location.reload();
+});
+
+/* Verify anchors on load (console self-check) */
+(function verify(){ var checks=[ ["PEFR 240→300", qPEFR(true).correct, 25], ["E 1850@5", qDuration("E1").correct, 89.6], ["H 2100@9", qDuration("H1").correct, 628], ["E trip 1650@7", qDuration("trip").correct, 58], ["Heliox 70/30 @12", qHeliox(true).correct, 19.2], ["ROX anchor", qROX(true).correct, 5.64], ["AirO2 28%", qAirO2(true).correct, 10.3], ["TotalFlow 28%@6", qTotalFlow(true).correct, 67.8] ];
+  checks.forEach(function(c){ if(Math.abs(c[1]-c[2])>0.011) console.warn("ANCHOR FAIL", c); }); })();
+
+buildLearn(); renderStats(); save();
+</script>
+</body>
+</html>
