@@ -145,7 +145,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
   <section id="view-learn">
     <div class="card">
       <h2 style="margin-top:0">✅ Completeness Checklist</h2>
-      <p class="note">Every item on the board photo, plus the alveolar gas equation and the A-a gradient — and the practice set that drills each one. Nothing skipped.</p>
+      <p class="note">Every item on the board photo, plus the alveolar gas equation, the A-a gradient, and the liquid oxygen cylinder equation — and the practice set that drills each one. Nothing skipped.</p>
       <ul class="checklist" id="checklist"></ul>
     </div>
     <div id="learnCards"></div>
@@ -176,6 +176,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
           <option value="totalflow">Total Flow</option>
           <option value="alveolar">Alveolar Gas Equation (PAO₂)</option>
           <option value="aagradient">A-a Gradient</option>
+          <option value="liquid">Liquid O₂ — Gas in Cylinder</option>
         </select></div>
         <span class="chip" id="pracScore">Score 0 • Q 1</span>
       </div>
@@ -212,7 +213,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
     </div>
   </section>
 
-  <footer>Board formulas plus the alveolar gas equation and A-a gradient • E = 0.28 • H = 3.14 • Heliox 80/20 = 1.8, 70/30 = 1.6, 60/40 = 1.4 • ROX uses SpO₂ as % and FiO₂ as a decimal • PAO₂ at sea level = FiO₂ × 713 − 1.25 × PaCO₂ • Expected A-a ≈ (age / 4) + 4.</footer>
+  <footer>Board formulas plus the alveolar gas equation, A-a gradient, and liquid oxygen • E = 0.28 • H = 3.14 • Heliox 80/20 = 1.8, 70/30 = 1.6, 60/40 = 1.4 • ROX uses SpO₂ as % and FiO₂ as a decimal • PAO₂ at sea level = FiO₂ × 713 − 1.25 × PaCO₂ • Expected A-a ≈ (age / 4) + 4 • Liquid O₂: gas (L) = (liquid lb × 860) / 2.5 = liquid lb × 344.</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -243,7 +244,12 @@ var CHECKLIST = [
  ["FiO₂ 0.40 anchor: 0.40 × 713 − 50 ≈ 235 mmHg","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
  ["A-a gradient = PAO₂ − PaO₂","Practice set: A-a Gradient","aagradient"],
  ["Expected A-a gradient ≈ (age / 4) + 4","Practice set: A-a Gradient","aagradient"],
- ["Age 40: expected ≈ 14 mmHg — room-air gradient of 20 is widened; on 40% O₂, 235 − 90 ≈ 145 mmHg","Practice set: A-a Gradient","aagradient"]
+ ["Age 40: expected ≈ 14 mmHg — room-air gradient of 20 is widened; on 40% O₂, 235 − 90 ≈ 145 mmHg","Practice set: A-a Gradient","aagradient"],
+ ["Liquid O₂: Amount of gas (L) = [Liquid weight (lb) × 860] ÷ 2.5 lb/L","Practice set: Liquid O₂ — Gas in Cylinder","liquid"],
+ ["Shortcut: gas liters = liquid lb × 344 (because 860 ÷ 2.5 = 344)","Practice set: Liquid O₂ — Gas in Cylinder","liquid"],
+ ["10 lb liquid → 3,440 L of gas","Practice set: Liquid O₂ — Gas in Cylinder","liquid"],
+ ["4 lb liquid → 1,376 L of gas","Practice set: Liquid O₂ — Gas in Cylinder","liquid"],
+ ["Duration follow-through: minutes = gas liters ÷ flow (4 lb at 3 L/min ≈ 459 min)","Practice set: Liquid O₂ — Gas in Cylinder","liquid"]
 ];
 
 /* ============ HELPERS ============ */
@@ -364,9 +370,40 @@ function qAaGradient(anchor){
     correct: ansR, unit:"mmHg", dec:0,
     key:"aagradient|"+fio2+"|"+paco2+"|"+pao2+"|"+age };
 }
-var GENS = { pefr:qPEFR, duration:qDuration, heliox:qHeliox, rox:qROX, airo2:qAirO2, totalflow:qTotalFlow, alveolar:qAlveolar, aagradient:qAaGradient };
-var TOPIC_NAMES = { pefr:"PEFR % Change", duration:"Cylinder Duration", heliox:"Heliox Flow", rox:"ROX Index", airo2:"Air : O₂ Ratio", totalflow:"Total Flow", alveolar:"Alveolar Gas Equation (PAO₂)", aagradient:"A-a Gradient" };
-var anchorQueue = [ function(){return qPEFR(true)}, function(){return qDuration("E1")}, function(){return qDuration("H1")}, function(){return qDuration("trip")}, function(){return qHeliox(true)}, function(){return qROX(true)}, function(){return qAirO2(true)}, function(){return qTotalFlow(true)}, function(){return qAlveolar("RA")}, function(){return qAlveolar("F40")}, function(){return qAaGradient("RA")}, function(){return qAaGradient("F40")} ];
+function qLiquidGas(anchor){
+  var weight;
+  if(anchor==="10lb"){ weight=10; }
+  else if(anchor==="4lb"){ weight=4; }
+  else { weight=pick([2,3,4,5,6,8,10,12,15,20]); }
+  var ans=weight*860/2.5;
+  return { topic:"liquid", title:"Liquid O₂ — Gas in Cylinder",
+    prompt:"A liquid oxygen cylinder contains "+weight+" lb of liquid oxygen. How many liters of gas will it produce?",
+    formula:"Amount of gas (L) = (Liquid weight (lb) × 860) ÷ 2.5 lb/L  •  Shortcut: lb × 344",
+    steps:["Liquid weight × 860 = "+weight+" × 860 = "+(weight*860).toLocaleString(), "÷ 2.5 lb/L = "+(weight*860).toLocaleString()+" ÷ 2.5 = "+Math.round(ans).toLocaleString()+" L", "Shortcut check: "+weight+" × 344 = "+Math.round(weight*344).toLocaleString()+" L"],
+    correct: Math.round(ans), unit:"L", dec:0,
+    key:"liquid|"+weight };
+}
+function qLiquidDuration(anchor){
+  var weight, flow;
+  if(anchor==="4lb3"){ weight=4; flow=3; }
+  else { weight=pick([2,3,4,5,6,8,10]); flow=rnd(1,6); }
+  var gas=weight*860/2.5; var ans=gas/flow; var ansR=Math.round(ans);
+  return { topic:"liquid", title:"Liquid O₂ — Duration",
+    prompt:"A liquid oxygen cylinder holds "+weight+" lb of liquid oxygen and runs at "+flow+" L/min. How long will it last?",
+    formula:"Gas (L) = (lb × 860) ÷ 2.5 = lb × 344  •  Minutes = gas liters ÷ flow",
+    steps:["Gas available = "+weight+" × 344 = "+Math.round(gas).toLocaleString()+" L", "Minutes = "+Math.round(gas).toLocaleString()+" ÷ "+flow+" = "+ansR.toLocaleString()+" min"],
+    correct: ansR, unit:"min", dec:0,
+    key:"liquiddur|"+weight+"|"+flow };
+}
+function qLiquid(anchor){
+  if(anchor==="10lb"||anchor==="4lb") return qLiquidGas(anchor);
+  if(anchor==="dur") return qLiquidDuration("4lb3");
+  if(anchor===true) return qLiquid(pick(["10lb","4lb","dur"]));
+  return Math.random()<0.6 ? qLiquidGas(null) : qLiquidDuration(null);
+}
+var GENS = { pefr:qPEFR, duration:qDuration, heliox:qHeliox, rox:qROX, airo2:qAirO2, totalflow:qTotalFlow, alveolar:qAlveolar, aagradient:qAaGradient, liquid:qLiquid };
+var TOPIC_NAMES = { pefr:"PEFR % Change", duration:"Cylinder Duration", heliox:"Heliox Flow", rox:"ROX Index", airo2:"Air : O₂ Ratio", totalflow:"Total Flow", alveolar:"Alveolar Gas Equation (PAO₂)", aagradient:"A-a Gradient", liquid:"Liquid O₂ — Gas in Cylinder" };
+var anchorQueue = [ function(){return qPEFR(true)}, function(){return qDuration("E1")}, function(){return qDuration("H1")}, function(){return qDuration("trip")}, function(){return qHeliox(true)}, function(){return qROX(true)}, function(){return qAirO2(true)}, function(){return qTotalFlow(true)}, function(){return qAlveolar("RA")}, function(){return qAlveolar("F40")}, function(){return qAaGradient("RA")}, function(){return qAaGradient("F40")}, function(){return qLiquid("10lb")}, function(){return qLiquid("4lb")}, function(){return qLiquid("dur")} ];
 var anchorIdx = 0;
 function genQuestion(topic){
   if(Math.random()<0.22){ var q=anchorQueue[anchorIdx % anchorQueue.length](); anchorIdx++; if(topic==="mixed"||topic===q.topic) return q; }
@@ -476,7 +513,9 @@ var LEARN = [
  { t:"alveolar", name:"Alveolar Gas Equation (PAO₂)", formula:"PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R", ex:"Sea level (PB 760, PH₂O 47, R 0.8), room air, PaCO₂ 40.", steps:["Sea-level shortcut: PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂","0.21 × 713 = 149.7","149.7 − (1.25 × 40) = 149.7 − 50 = <b>≈ 100 mmHg</b>"] },
  { t:"alveolar", name:"PAO₂ on 40% Oxygen", formula:"PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂", ex:"FiO₂ 0.40, PaCO₂ 40, sea level.", steps:["0.40 × 713 = 285.2","1.25 × 40 = 50","285.2 − 50 = <b>≈ 235 mmHg</b>"] },
  { t:"aagradient", name:"A-a Gradient", formula:"A-a gradient = PAO₂ − PaO₂", ex:"Room air: PAO₂ ≈ 100, arterial PaO₂ 80, patient age 40.", steps:["100 − 80 = <b>≈ 20 mmHg</b>","Expected for age 40 = 40 / 4 + 4 = <b>14 mmHg</b>","20 is above 14 → the gradient is <b>widened</b>"] },
- { t:"aagradient", name:"A-a Gradient on 40% Oxygen", formula:"A-a gradient = PAO₂ − PaO₂  •  Expected ≈ (age / 4) + 4", ex:"FiO₂ 0.40: PAO₂ ≈ 235, arterial PaO₂ 90.", steps:["235 − 90 = <b>≈ 145 mmHg</b>","Far above the expected ≈ 14 mmHg at age 40 → markedly widened"] }
+ { t:"aagradient", name:"A-a Gradient on 40% Oxygen", formula:"A-a gradient = PAO₂ − PaO₂  •  Expected ≈ (age / 4) + 4", ex:"FiO₂ 0.40: PAO₂ ≈ 235, arterial PaO₂ 90.", steps:["235 − 90 = <b>≈ 145 mmHg</b>","Far above the expected ≈ 14 mmHg at age 40 → markedly widened"] },
+ { t:"liquid", name:"Liquid O₂ — Amount of Gas in Cylinder", formula:"Amount of gas (L) = (Liquid weight (lb) × 860) ÷ 2.5 lb/L", ex:"Board formula — a cylinder holds 10 lb of liquid oxygen.", steps:["10 × 860 = 8,600","8,600 ÷ 2.5 = <b>3,440 L</b> of gas","Shortcut: 860 ÷ 2.5 = 344, so gas liters = liquid lb × 344 — 10 × 344 = 3,440 L"] },
+ { t:"liquid", name:"Liquid O₂ — Shortcut & Duration", formula:"Gas (L) = liquid lb × 344  •  Minutes = gas liters ÷ flow", ex:"4 lb of liquid oxygen, running at 3 L/min — how much gas, and how long?", steps:["4 × 344 = <b>1,376 L</b> of gas","1,376 ÷ 3 = <b>≈ 459 min</b>","Same two-step pattern every time: lb × 344 first, then ÷ flow if a flow is given"] }
 ];
 function buildLearn(){
   var cl=document.getElementById("checklist"); cl.innerHTML="";
@@ -593,7 +632,7 @@ document.getElementById("btnReset").addEventListener("click", function(){
 });
 
 /* Verify anchors on load (console self-check) */
-(function verify(){ var checks=[ ["PEFR 240→300", qPEFR(true).correct, 25], ["E 1850@5", qDuration("E1").correct, 89.6], ["H 2100@9", qDuration("H1").correct, 628], ["E trip 1650@7", qDuration("trip").correct, 58], ["Heliox 70/30 @12", qHeliox(true).correct, 19.2], ["ROX anchor", qROX(true).correct, 5.64], ["AirO2 28%", qAirO2(true).correct, 10.3], ["TotalFlow 28%@6", qTotalFlow(true).correct, 67.8], ["PAO2 RA PaCO2 40", qAlveolar("RA").correct, 100], ["PAO2 FiO2 0.40 PaCO2 40", qAlveolar("F40").correct, 235], ["A-a RA PaO2 80", qAaGradient("RA").correct, 20], ["A-a FiO2 0.40 PaO2 90", qAaGradient("F40").correct, 145] ];
+(function verify(){ var checks=[ ["PEFR 240→300", qPEFR(true).correct, 25], ["E 1850@5", qDuration("E1").correct, 89.6], ["H 2100@9", qDuration("H1").correct, 628], ["E trip 1650@7", qDuration("trip").correct, 58], ["Heliox 70/30 @12", qHeliox(true).correct, 19.2], ["ROX anchor", qROX(true).correct, 5.64], ["AirO2 28%", qAirO2(true).correct, 10.3], ["TotalFlow 28%@6", qTotalFlow(true).correct, 67.8], ["PAO2 RA PaCO2 40", qAlveolar("RA").correct, 100], ["PAO2 FiO2 0.40 PaCO2 40", qAlveolar("F40").correct, 235], ["A-a RA PaO2 80", qAaGradient("RA").correct, 20], ["A-a FiO2 0.40 PaO2 90", qAaGradient("F40").correct, 145], ["Liquid 10 lb", qLiquid("10lb").correct, 3440], ["Liquid 4 lb", qLiquid("4lb").correct, 1376], ["Liquid duration 4 lb @3", qLiquid("dur").correct, 459] ];
   checks.forEach(function(c){ if(Math.abs(c[1]-c[2])>0.011) console.warn("ANCHOR FAIL", c); }); })();
 
 buildLearn(); renderStats(); save();
