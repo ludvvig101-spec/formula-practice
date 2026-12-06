@@ -113,6 +113,21 @@ select{font:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--
 .xppop{color:var(--amberText);font-weight:900}
 a{color:var(--teal2)}
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+.magic-wrap{background:#ffffff;border:1.5px solid var(--lineViolet);border-radius:14px;padding:14px;margin:12px 0}
+.magic-title{text-align:center;font-weight:900;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--teal2);margin:0 0 10px}
+.magic-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;max-width:520px;margin:0 auto}
+.magic-cell{border-radius:12px;padding:10px 8px;text-align:center;font-weight:800;line-height:1.25}
+.magic-cell small{display:block;font-weight:700;color:var(--muted);font-size:12px;margin-top:2px}
+.magic-source{background:var(--cyanTint);border:1.5px solid var(--lineTeal);font-size:22px}
+.magic-air-src{background:var(--mint);border:1.5px solid var(--lineTeal);font-size:22px}
+.magic-center{background:var(--ink);color:#fff;font-size:24px;border:1.5px solid var(--ink);min-width:118px}
+.magic-center small{color:#e9e2ff}
+.magic-parts{font-size:18px}
+.magic-o2parts{background:#fff3d6;border:1.5px solid var(--amber)}
+.magic-airparts{background:var(--lav);border:1.5px solid var(--lineViolet)}
+.magic-arrow{text-align:center;font-size:22px;color:var(--teal2);font-weight:900;line-height:1}
+.magic-caption{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
+@media(max-width:520px){.magic-grid{grid-template-columns:1fr auto 1fr;gap:6px}.magic-center{min-width:96px;font-size:20px}.magic-source,.magic-air-src{font-size:19px}.magic-parts{font-size:15px}}
 </style>
 </head>
 <body>
@@ -145,7 +160,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
   <section id="view-learn">
     <div class="card">
       <h2 style="margin-top:0">✅ Completeness Checklist</h2>
-      <p class="note">Every item on the board photo, plus the alveolar gas equation, the A-a gradient, and the liquid oxygen cylinder equation — and the practice set that drills each one. Nothing skipped.</p>
+      <p class="note">Every item on the board photo, plus the alveolar gas equation, the A-a gradient, the liquid oxygen cylinder equation, and the Magic Square for air–oxygen blending — and the practice set that drills each one. Nothing skipped.</p>
       <ul class="checklist" id="checklist"></ul>
     </div>
     <div id="learnCards"></div>
@@ -174,6 +189,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
           <option value="rox">ROX Index</option>
           <option value="airo2">Air : O₂ Ratio</option>
           <option value="totalflow">Total Flow</option>
+          <option value="magicsquare">Magic Square — Air–O₂ Blending</option>
           <option value="alveolar">Alveolar Gas Equation (PAO₂)</option>
           <option value="aagradient">A-a Gradient</option>
           <option value="liquid">Liquid O₂ — Gas in Cylinder</option>
@@ -213,7 +229,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
     </div>
   </section>
 
-  <footer>Board formulas plus the alveolar gas equation, A-a gradient, and liquid oxygen • E = 0.28 • H = 3.14 • Heliox 80/20 = 1.8, 70/30 = 1.6, 60/40 = 1.4 • ROX uses SpO₂ as % and FiO₂ as a decimal • PAO₂ at sea level = FiO₂ × 713 − 1.25 × PaCO₂ • Expected A-a ≈ (age / 4) + 4 • Liquid O₂: gas (L) = (liquid lb × 860) / 2.5 = liquid lb × 344.</footer>
+  <footer>Board formulas plus the alveolar gas equation, A-a gradient, liquid oxygen, and the Magic Square • E = 0.28 • H = 3.14 • Heliox 80/20 = 1.8, 70/30 = 1.6, 60/40 = 1.4 • ROX uses SpO₂ as % and FiO₂ as a decimal • PAO₂ at sea level = FiO₂ × 713 − 1.25 × PaCO₂ • Expected A-a ≈ (age / 4) + 4 • Liquid O₂: gas (L) = (liquid lb × 860) / 2.5 = liquid lb × 344 • Magic Square: center = desired FiO₂%, corners 100 &amp; 21 • Air parts = 100 − FiO₂% • O₂ parts = FiO₂% − 21 • Reverse: FiO₂% = (Air×21 + O₂×100) ÷ (Air + O₂).</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -238,6 +254,13 @@ var CHECKLIST = [
  ["Oxygen input = 6 L/min (board example)","Practice set: Total Flow","totalflow"],
  ["Total Flow = oxygen flow × total mixture parts","Practice set: Total Flow","totalflow"],
  ["Board math: 6 × (10.3 + 1) = 6 × 11.3 = 67.8 L/min","Practice set: Total Flow","totalflow"],
+ ["Magic Square: center = desired FiO₂%, corners 100 (O₂ source) and 21 (room air)","Practice set: Magic Square — Air–O₂ Blending","magicsquare"],
+ ["Magic Square: Air parts = 100 − FiO₂% (diagonal difference)","Practice set: Magic Square — Air–O₂ Blending","magicsquare"],
+ ["Magic Square: O₂ parts = FiO₂% − 21 (diagonal difference)","Practice set: Magic Square — Air–O₂ Blending","magicsquare"],
+ ["Magic Square 28%: air 72, O₂ 7 → 72/7 = 10.3 : 1","Practice set: Magic Square — Air–O₂ Blending","magicsquare"],
+ ["Magic Square 40%: air 60, O₂ 19 → 60/19 = 3.2 : 1","Practice set: Magic Square — Air–O₂ Blending","magicsquare"],
+ ["Magic Square total flow: O₂ flow × (ratio + 1) — 28% at 6 L/min = 67.8 L/min","Practice set: Magic Square — Air–O₂ Blending","magicsquare"],
+ ["Magic Square reverse: FiO₂% = (Air parts×21 + O₂ parts×100) ÷ (Air parts + O₂ parts)","Practice set: Magic Square — Air–O₂ Blending","magicsquare"],
  ["Alveolar gas equation: PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
  ["Sea level (PB 760, PH₂O 47, R 0.8): PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
  ["Room-air anchor: 0.21 × 713 − 1.25 × 40 ≈ 100 mmHg","Practice set: Alveolar Gas Equation (PAO₂)","alveolar"],
@@ -401,9 +424,78 @@ function qLiquid(anchor){
   if(anchor===true) return qLiquid(pick(["10lb","4lb","dur"]));
   return Math.random()<0.6 ? qLiquidGas(null) : qLiquidDuration(null);
 }
-var GENS = { pefr:qPEFR, duration:qDuration, heliox:qHeliox, rox:qROX, airo2:qAirO2, totalflow:qTotalFlow, alveolar:qAlveolar, aagradient:qAaGradient, liquid:qLiquid };
-var TOPIC_NAMES = { pefr:"PEFR % Change", duration:"Cylinder Duration", heliox:"Heliox Flow", rox:"ROX Index", airo2:"Air : O₂ Ratio", totalflow:"Total Flow", alveolar:"Alveolar Gas Equation (PAO₂)", aagradient:"A-a Gradient", liquid:"Liquid O₂ — Gas in Cylinder" };
-var anchorQueue = [ function(){return qPEFR(true)}, function(){return qDuration("E1")}, function(){return qDuration("H1")}, function(){return qDuration("trip")}, function(){return qHeliox(true)}, function(){return qROX(true)}, function(){return qAirO2(true)}, function(){return qTotalFlow(true)}, function(){return qAlveolar("RA")}, function(){return qAlveolar("F40")}, function(){return qAaGradient("RA")}, function(){return qAaGradient("F40")}, function(){return qLiquid("10lb")}, function(){return qLiquid("4lb")}, function(){return qLiquid("dur")} ];
+
+function qMagicParts(anchor){
+  var f, askAir;
+  if(anchor==="28air"){ f=28; askAir=true; }
+  else if(anchor==="28o2"){ f=28; askAir=false; }
+  else if(anchor==="40air"){ f=40; askAir=true; }
+  else if(anchor==="40o2"){ f=40; askAir=false; }
+  else { f=pick([24,28,32,36,40,44,50,60]); askAir=Math.random()<0.5; }
+  var air=100-f, o2=f-21, ans=askAir?air:o2;
+  return { topic:"magicsquare", title:"Magic Square — Parts",
+    prompt:"Magic Square: desired FiO₂ is "+f+"% (corners 100 and 21). How many "+(askAir?"air":"O₂")+" parts does the square give?",
+    formula:"Magic Square • Air parts = 100 − FiO₂% • O₂ parts = FiO₂% − 21",
+    steps:["Put "+f+" in the center, 100 (O₂) top-left, 21 (air) bottom-left","Air parts = 100 − "+f+" = "+air+" (diagonal difference)","O₂ parts = "+f+" − 21 = "+o2+" (diagonal difference)","Answer asked: "+(askAir?("air parts = "+ans):("O₂ parts = "+ans))],
+    correct: ans, unit:"parts", dec:0,
+    key:"magicparts|"+f+"|"+(askAir?"air":"o2") };
+}
+function qMagicRatio(anchor){
+  var f;
+  if(anchor==="28"||anchor===28) f=28;
+  else if(anchor==="40"||anchor===40) f=40;
+  else f=pick([24,28,32,36,40,44,50,60]);
+  var air=100-f, o2=f-21, ratio=air/o2, ans=Math.round(ratio*10)/10;
+  return { topic:"magicsquare", title:"Magic Square — Air : O₂ Ratio",
+    prompt:"Use the Magic Square for a desired FiO₂ of "+f+"%. What is the air-to-oxygen ratio (X : 1)?",
+    formula:"Magic Square • Air parts = 100 − FiO₂% • O₂ parts = FiO₂% − 21 • Ratio = Air ÷ O₂ → X : 1",
+    steps:["Center = "+f+"% • Corners: 100 (O₂) and 21 (air)","Air parts = 100 − "+f+" = "+air,"O₂ parts = "+f+" − 21 = "+o2, air+" ÷ "+o2+" = "+fmt(ans,1)+" → "+fmt(ans,1)+" : 1"],
+    correct: ans, unit:": 1", dec:1,
+    key:"magicratio|"+f };
+}
+function qMagicTotal(anchor){
+  var f, o2flow;
+  if(anchor==="total28"){ f=28; o2flow=6; }
+  else if(anchor==="28-6"){ f=28; o2flow=6; }
+  else { f=pick([24,28,32,36,40,50,60]); o2flow=rnd(2,10); }
+  var air=100-f, o2p=f-21, ratio=Math.round((air/o2p)*10)/10, parts=Math.round((ratio+1)*10)/10, ans=Math.round(o2flow*parts*10)/10;
+  return { topic:"magicsquare", title:"Magic Square — Total Flow",
+    prompt:"Magic Square for FiO₂ "+f+"% with oxygen input "+o2flow+" L/min. What is the total flow delivered?",
+    formula:"Magic Square → ratio X : 1 • Total flow = O₂ flow × (X + 1)",
+    steps:["Air parts = 100 − "+f+" = "+air+" • O₂ parts = "+f+" − 21 = "+o2p,"Ratio = "+air+" ÷ "+o2p+" = "+fmt(ratio,1)+" : 1 → total parts = "+fmt(ratio,1)+" + 1 = "+fmt(parts,1), o2flow+" × "+fmt(parts,1)+" = "+fmt(ans,1)+" L/min"],
+    correct: ans, unit:"L/min", dec:1,
+    key:"magictotal|"+f+"|"+o2flow };
+}
+function qMagicReverse(anchor){
+  var f;
+  if(anchor==="rev28") f=28;
+  else if(anchor==="rev40") f=40;
+  else f=pick([24,28,32,36,40,44,50,60]);
+  var air=100-f, o2=f-21, total=air+o2, ans=Math.round(((air*21+o2*100)/total)*10)/10;
+  var ansR = (ans%1===0)? Math.round(ans) : Math.round(ans*10)/10;
+  return { topic:"magicsquare", title:"Magic Square — Reverse FiO₂",
+    prompt:"A Magic Square blend uses "+air+" parts air and "+o2+" parts oxygen. What FiO₂ (%) does it produce?",
+    formula:"Reverse: FiO₂% = (Air parts×21 + O₂ parts×100) ÷ (Air parts + O₂ parts)",
+    steps:["Air contribution = "+air+" × 21 = "+(air*21),"O₂ contribution = "+o2+" × 100 = "+(o2*100),"Total parts = "+air+" + "+o2+" = "+total,"("+(air*21)+" + "+(o2*100)+") ÷ "+total+" = "+(air*21+o2*100)+" ÷ "+total+" = "+fmt(ans,1)+"%"],
+    correct: ansR, unit:"%", dec:(ansR%1===0?0:1),
+    key:"magicrev|"+air+"|"+o2 };
+}
+function qMagicSquare(anchor){
+  if(anchor==="28") return qMagicRatio("28");
+  if(anchor==="40") return qMagicRatio("40");
+  if(anchor==="total28"||anchor==="28total") return qMagicTotal("total28");
+  if(anchor==="parts28") return qMagicParts("28air");
+  if(anchor==="rev28") return qMagicReverse("rev28");
+  if(anchor===true) return pick([function(){return qMagicRatio("28")}, function(){return qMagicRatio("40")}, function(){return qMagicTotal("total28")}, function(){return qMagicParts("28air")}, function(){return qMagicReverse("rev28")}])();
+  var r=Math.random();
+  if(r<0.28) return qMagicParts(null);
+  if(r<0.56) return qMagicRatio(null);
+  if(r<0.80) return qMagicTotal(null);
+  return qMagicReverse(null);
+}
+var GENS = { pefr:qPEFR, duration:qDuration, heliox:qHeliox, rox:qROX, airo2:qAirO2, totalflow:qTotalFlow, alveolar:qAlveolar, aagradient:qAaGradient, liquid:qLiquid, magicsquare:qMagicSquare };
+var TOPIC_NAMES = { pefr:"PEFR % Change", duration:"Cylinder Duration", heliox:"Heliox Flow", rox:"ROX Index", airo2:"Air : O₂ Ratio", totalflow:"Total Flow", alveolar:"Alveolar Gas Equation (PAO₂)", aagradient:"A-a Gradient", liquid:"Liquid O₂ — Gas in Cylinder", magicsquare:"Magic Square — Air–O₂ Blending" };
+var anchorQueue = [ function(){return qPEFR(true)}, function(){return qDuration("E1")}, function(){return qDuration("H1")}, function(){return qDuration("trip")}, function(){return qHeliox(true)}, function(){return qROX(true)}, function(){return qAirO2(true)}, function(){return qTotalFlow(true)}, function(){return qAlveolar("RA")}, function(){return qAlveolar("F40")}, function(){return qAaGradient("RA")}, function(){return qAaGradient("F40")}, function(){return qLiquid("10lb")}, function(){return qLiquid("4lb")}, function(){return qLiquid("dur")}, function(){return qMagicSquare("28")}, function(){return qMagicSquare("40")}, function(){return qMagicSquare("total28")}, function(){return qMagicSquare("rev28")} ];
 var anchorIdx = 0;
 function genQuestion(topic){
   if(Math.random()<0.22){ var q=anchorQueue[anchorIdx % anchorQueue.length](); anchorIdx++; if(topic==="mixed"||topic===q.topic) return q; }
@@ -510,6 +602,8 @@ var LEARN = [
  { t:"rox", name:"ROX Index", formula:"ROX = (SpO₂ / FiO₂) / RR", ex:"SpO₂ 93%, FiO₂ 0.55, RR 30.", steps:["93 / 0.55 = 169.09","169.09 / 30 = <b>5.64</b>","SpO₂ goes in as the % number; FiO₂ as a decimal."] },
  { t:"airo2", name:"Air : O₂ Ratio", formula:"Air : O₂ = (100 − FiO₂%) / (FiO₂% − 21)", ex:"Board example — FiO₂ 28%.", steps:["100 − 28 = 72","28 − 21 = 7","72 / 7 = <b>10.3 : 1</b>"] },
  { t:"totalflow", name:"Total Flow", formula:"Total flow = O₂ flow × total mixture parts", ex:"Board example — 28% at 6 L/min oxygen input.", steps:["Air : O₂ = 10.3 : 1 → total parts = 10.3 + 1 = 11.3","6 × 11.3 = <b>67.8 L/min</b>"] },
+ { t:"magicsquare", name:"Magic Square — Air–O₂ Blending (28%)", formula:"Air parts = 100 − FiO₂%  •  O₂ parts = FiO₂% − 21  •  Ratio = Air ÷ O₂", ex:"The square for 28% — same answer as the Air : O₂ formula, found by diagonal subtraction.", steps:["Center = desired FiO₂: <b>28%</b>. Top-left corner = <b>100</b> (O₂ source). Bottom-left = <b>21</b> (room air).","Diagonal 1 — Air parts: 100 − 28 = <b>72 parts air</b> (bottom-right of the square).","Diagonal 2 — O₂ parts: 28 − 21 = <b>7 parts O₂</b> (top-right of the square).","Simplify: 72 ÷ 7 = <b>10.3 : 1</b> — matches the board Air : O₂ example.","Total flow check: 6 L/min O₂ × (10.3 + 1) = 6 × 11.3 = <b>67.8 L/min</b>."], magic:"28" },
+ { t:"magicsquare", name:"Magic Square — 40% & Reverse Check", formula:"FiO₂% = (Air parts×21 + O₂ parts×100) ÷ (Air parts + O₂ parts)", ex:"40% on the square, then work backwards to prove the blend.", steps:["40% square: Air parts = 100 − 40 = <b>60</b> • O₂ parts = 40 − 21 = <b>19</b>","Ratio: 60 ÷ 19 = <b>3.2 : 1</b>","Reverse check: (60×21 + 19×100) ÷ (60 + 19) = (1,260 + 1,900) ÷ 79 = 3,160 ÷ 79 = <b>40%</b> ✓","Use 21 for room air every time in this app — not the simplified 20 — so the square always matches the Air : O₂ formula."], magic:"40" },
  { t:"alveolar", name:"Alveolar Gas Equation (PAO₂)", formula:"PAO₂ = FiO₂(PB − PH₂O) − PaCO₂/R", ex:"Sea level (PB 760, PH₂O 47, R 0.8), room air, PaCO₂ 40.", steps:["Sea-level shortcut: PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂","0.21 × 713 = 149.7","149.7 − (1.25 × 40) = 149.7 − 50 = <b>≈ 100 mmHg</b>"] },
  { t:"alveolar", name:"PAO₂ on 40% Oxygen", formula:"PAO₂ = FiO₂ × 713 − 1.25 × PaCO₂", ex:"FiO₂ 0.40, PaCO₂ 40, sea level.", steps:["0.40 × 713 = 285.2","1.25 × 40 = 50","285.2 − 50 = <b>≈ 235 mmHg</b>"] },
  { t:"aagradient", name:"A-a Gradient", formula:"A-a gradient = PAO₂ − PaO₂", ex:"Room air: PAO₂ ≈ 100, arterial PaO₂ 80, patient age 40.", steps:["100 − 80 = <b>≈ 20 mmHg</b>","Expected for age 40 = 40 / 4 + 4 = <b>14 mmHg</b>","20 is above 14 → the gradient is <b>widened</b>"] },
@@ -529,7 +623,17 @@ function buildLearn(){
   var wrap=document.getElementById("learnCards"); wrap.innerHTML="";
   LEARN.forEach(function(c,idx){
     var d=document.createElement("div"); d.className="card fadewrap"; d.id="learn-"+idx;
-    d.innerHTML="<p class='pill' style='margin:0'>Worked example — then it fades</p><h3 style='margin:4px 0'>"+c.name+"</h3><div class='formula'>"+c.formula+"</div>"+
+    var magicHtml="";
+    if(c.magic){
+      var mf = c.magic==="28" ? 28 : 40;
+      var mAir = 100-mf, mO2 = mf-21, mRatio = Math.round((mAir/mO2)*10)/10;
+      magicHtml="<div class='magic-wrap' role='img' aria-label='Magic Square diagram for "+mf+" percent: 100 top left, 21 bottom left, "+mf+" percent in the center, "+mO2+" parts oxygen top right, "+mAir+" parts air bottom right'><p class='magic-title'>✦ Magic Square — "+mf+"%</p><div class='magic-grid'>"+
+        "<div class='magic-cell magic-source'>100<small>O₂ source</small></div><div class='magic-arrow'>↘</div><div class='magic-cell magic-parts magic-o2parts'>"+mO2+" parts O₂<small>"+mf+" − 21 = "+mO2+"</small></div>"+
+        "<div></div><div class='magic-cell magic-center'>"+mf+"%<small>desired FiO₂</small></div><div></div>"+
+        "<div class='magic-cell magic-air-src'>21<small>room air</small></div><div class='magic-arrow'>↗</div><div class='magic-cell magic-parts magic-airparts'>"+mAir+" parts Air<small>100 − "+mf+" = "+mAir+"</small></div>"+
+        "</div><p class='magic-caption'>Subtract diagonally from the center. Then Air ÷ O₂ = "+mAir+" ÷ "+mO2+" = <b>"+mRatio+" : 1</b>.</p></div>";
+    }
+    d.innerHTML="<p class='pill' style='margin:0'>Worked example — then it fades</p><h3 style='margin:4px 0'>"+c.name+"</h3><div class='formula'>"+c.formula+"</div>"+ magicHtml +
       "<p style='font-size:17px'><b>"+c.ex+"</b></p><ol class='steps blursteps'>"+c.steps.map(function(s){return "<li>"+s+"</li>"}).join("")+"</ol>"+
       "<div class='row'><button class='btn secondary' data-act='fade'>🙈 Cover the steps &amp; test myself</button><button class='btn' data-act='go'>✍️ Practice this formula</button></div>"+
       "<p class='note'>Retrieval first: cover the steps, say the answer out loud, then uncover to check. That effort is what builds the memory.</p>";
@@ -632,7 +736,7 @@ document.getElementById("btnReset").addEventListener("click", function(){
 });
 
 /* Verify anchors on load (console self-check) */
-(function verify(){ var checks=[ ["PEFR 240→300", qPEFR(true).correct, 25], ["E 1850@5", qDuration("E1").correct, 89.6], ["H 2100@9", qDuration("H1").correct, 628], ["E trip 1650@7", qDuration("trip").correct, 58], ["Heliox 70/30 @12", qHeliox(true).correct, 19.2], ["ROX anchor", qROX(true).correct, 5.64], ["AirO2 28%", qAirO2(true).correct, 10.3], ["TotalFlow 28%@6", qTotalFlow(true).correct, 67.8], ["PAO2 RA PaCO2 40", qAlveolar("RA").correct, 100], ["PAO2 FiO2 0.40 PaCO2 40", qAlveolar("F40").correct, 235], ["A-a RA PaO2 80", qAaGradient("RA").correct, 20], ["A-a FiO2 0.40 PaO2 90", qAaGradient("F40").correct, 145], ["Liquid 10 lb", qLiquid("10lb").correct, 3440], ["Liquid 4 lb", qLiquid("4lb").correct, 1376], ["Liquid duration 4 lb @3", qLiquid("dur").correct, 459] ];
+(function verify(){ var checks=[ ["PEFR 240→300", qPEFR(true).correct, 25], ["E 1850@5", qDuration("E1").correct, 89.6], ["H 2100@9", qDuration("H1").correct, 628], ["E trip 1650@7", qDuration("trip").correct, 58], ["Heliox 70/30 @12", qHeliox(true).correct, 19.2], ["ROX anchor", qROX(true).correct, 5.64], ["AirO2 28%", qAirO2(true).correct, 10.3], ["TotalFlow 28%@6", qTotalFlow(true).correct, 67.8], ["PAO2 RA PaCO2 40", qAlveolar("RA").correct, 100], ["PAO2 FiO2 0.40 PaCO2 40", qAlveolar("F40").correct, 235], ["A-a RA PaO2 80", qAaGradient("RA").correct, 20], ["A-a FiO2 0.40 PaO2 90", qAaGradient("F40").correct, 145], ["Liquid 10 lb", qLiquid("10lb").correct, 3440], ["Liquid 4 lb", qLiquid("4lb").correct, 1376], ["Liquid duration 4 lb @3", qLiquid("dur").correct, 459], ["Magic Square 28% ratio", qMagicSquare("28").correct, 10.3], ["Magic Square 40% ratio", qMagicSquare("40").correct, 3.2], ["Magic Square total flow 28% at 6", qMagicSquare("total28").correct, 67.8], ["Magic Square reverse 72 air / 7 O2", qMagicSquare("rev28").correct, 28], ["Magic Square parts 28 air", qMagicSquare("parts28").correct, 72] ];
   checks.forEach(function(c){ if(Math.abs(c[1]-c[2])>0.011) console.warn("ANCHOR FAIL", c); }); })();
 
 buildLearn(); renderStats(); save();
